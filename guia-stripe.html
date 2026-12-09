@@ -1,0 +1,352 @@
+<title>Stripe en Kaaj</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Guía de campo: columna central de lectura, pasos numerados reales, bloques de terminal como pieza principal */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --ink:#14221f; --muted:#52645f; --line:#d9e2df;
+  --accent:#0b7a63; --accent-ink:#ffffff; --accent-soft:#dcf1ea;
+  --ok:#14724a; --ok-soft:#dff3e8; --bad:#a63a2b; --bad-soft:#fbe6e1; --warn:#8a5a00; --warn-soft:#fbefd2;
+  --term:#101a18; --term-ink:#d6efe7; --term-dim:#7f9a92;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0d1513; --surface:#131e1b; --ink:#e3efeb; --muted:#9bb0aa; --line:#243531;
+  --accent:#3fcfa6; --accent-ink:#06211a; --accent-soft:#12332b;
+  --ok:#5fd69c; --ok-soft:#10301f; --bad:#ff8f7e; --bad-soft:#3a1b16; --warn:#f0c46a; --warn-soft:#352a0e;
+  --term:#09100e; --term-ink:#d6efe7; --term-dim:#6f8a82;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d1513; --surface:#131e1b; --ink:#e3efeb; --muted:#9bb0aa; --line:#243531;
+  --accent:#3fcfa6; --accent-ink:#06211a; --accent-soft:#12332b;
+  --ok:#5fd69c; --ok-soft:#10301f; --bad:#ff8f7e; --bad-soft:#3a1b16; --warn:#f0c46a; --warn-soft:#352a0e;
+  --term:#09100e; --term-ink:#d6efe7; --term-dim:#6f8a82;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--bg)}
+.wrap{max-width:840px;margin:0 auto}
+header{padding-block:40px 20px}
+.kicker{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(32px,6vw,52px)/1.05 var(--f-display);margin:12px 0 14px;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding-block:10px;margin-top:16px}
+nav a{white-space:nowrap;font:600 14px/1 var(--f-body);color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);color:var(--ink);outline:none}
+section{padding-top:48px;scroll-margin-top:60px}
+h2{font:700 clamp(24px,4vw,32px)/1.15 var(--f-display);margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h3{font:700 19px/1.3 var(--f-display);margin:28px 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin-bottom:20px}
+code{font:500 .88em var(--f-mono);background:var(--accent-soft);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* flujo */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 0;padding:0;list-style:none;counter-reset:f}
+.flow li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.4}
+.flow b{display:block;font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+@media(max-width:640px){.flow{grid-template-columns:1fr 1fr}}
+
+/* pasos */
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:46px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font:700 15px/32px var(--f-display);text-align:center}
+ol.steps>li>p:first-child{font-weight:600;margin-bottom:6px}
+
+/* terminal */
+.term{background:var(--term);border-radius:8px;margin:8px 0 4px;position:relative;overflow:hidden}
+.term .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;border-bottom:1px solid #ffffff14}
+.term .bar span{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--term-dim)}
+.term button{font:600 12px/1 var(--f-body);background:transparent;color:var(--term-ink);border:1px solid #ffffff30;border-radius:5px;padding:6px 10px;cursor:pointer}
+.term button:hover{background:#ffffff14}
+.term pre{margin:0;padding:12px 14px;overflow-x:auto;color:var(--term-ink);font:400 13.5px/1.6 var(--f-mono)}
+.term .c{color:var(--term-dim)}
+
+/* resultado esperado */
+.expect{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.row{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:8px 12px;border-radius:6px}
+.row .t{flex:none;font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:4px;margin-top:2px}
+.row.ok{background:var(--ok-soft)} .row.ok .t{background:var(--ok);color:var(--surface)}
+.row.bad{background:var(--bad-soft)} .row.bad .t{background:var(--bad);color:var(--surface)}
+.row.warn{background:var(--warn-soft)} .row.warn .t{background:var(--warn);color:var(--surface)}
+.row span:last-child{min-width:0;overflow-wrap:anywhere}
+
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 6px 6px 0;font-size:15px;margin:14px 0}
+
+/* tablas */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 12px/1.2 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+td:first-child{font-weight:600}
+.chip{display:inline-block;font:600 12px/1 var(--f-mono);padding:4px 8px;border-radius:4px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.warn{background:var(--warn-soft);color:var(--warn)}
+td code{white-space:nowrap}
+
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:640px){.keys{grid-template-columns:1fr}}
+.key{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.key b{font:600 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.key.pub b{color:var(--ok)} .key.sec b{color:var(--bad)}
+.key p{margin:8px 0 0;font-size:15px}
+
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.refs{grid-template-columns:1fr}}
+.refs a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.refs a:hover,.refs a:focus-visible{border-color:var(--accent)}
+.refs small{display:block;font:500 11px/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.refs span{font-size:15px;color:var(--muted)}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Kaaj · ejemplo stripe-rn-example</div>
+  <h1>Cobrar con Stripe en web y en móvil</h1>
+  <p class="lead">Guía para correr la demo, probar un pago exitoso y uno rechazado, y entender qué cambia entre el navegador y la app de React Native. Todo en modo prueba: no se cobra dinero real.</p>
+  <ol class="flow">
+    <li><b>1 · App</b>Pide un pago al backend con el monto en centavos.</li>
+    <li><b>2 · Backend</b>Crea el PaymentIntent y devuelve el <code>clientSecret</code>.</li>
+    <li><b>3 · Stripe SDK</b>La app confirma el pago directo con Stripe.</li>
+    <li><b>4 · Webhook</b>Stripe avisa al backend el resultado real.</li>
+  </ol>
+</header>
+
+<nav aria-label="Secciones">
+  <a href="#prep">Preparación</a><a href="#web">Prueba web</a><a href="#movil">Prueba móvil</a><a href="#casos">Éxito y rechazo</a><a href="#dif">Diferencias</a><a href="#backend">Backend Java vs Node</a><a href="#fallas">Problemas</a><a href="#refs">Referencias</a>
+</nav>
+
+<section id="prep">
+  <h2>Preparación</h2>
+  <p class="sub">Se hace una vez. Necesitas Node 20 o superior y la <a href="https://docs.stripe.com/stripe-cli" target="_blank" rel="noopener">Stripe CLI</a> instalada.</p>
+
+  <h3>Llaves de Stripe (pk y sk)</h3>
+  <div class="keys">
+    <div class="key pub"><b>pk_test_… pública</b><p>Se puede poner en la app. El backend la entrega en <code>/api/payments/config</code>.</p></div>
+    <div class="key sec"><b>sk_test_… secreta</b><p>Solo vive en <code>backend/.env</code>. Nunca en la app, en capturas ni en git.</p></div>
+  </div>
+  <ol class="steps">
+    <li><p>Entra al Dashboard de Stripe y activa el <strong>modo de prueba</strong> (interruptor arriba a la derecha).</p></li>
+    <li><p>Abre <a href="https://dashboard.stripe.com/test/apikeys" target="_blank" rel="noopener">Developers → API keys</a>.</p></li>
+    <li><p>Copia la <em>Publishable key</em> y pulsa <em>Reveal test key</em> para copiar la <em>Secret key</em>.</p></li>
+    <li><p>Crea <code>backend/.env</code> con este contenido:</p>
+      <div class="term"><div class="bar"><span>backend/.env</span><button type="button" data-copy>Copiar</button></div><pre>STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+PORT=4242</pre></div>
+    </li>
+  </ol>
+  <div class="note">Si tu cuenta tiene varios entornos de prueba, la <code>pk</code> y la <code>sk</code> deben ser del mismo. Para verlo: la <code>pk</code> empieza igual que el id de la cuenta (<code>pk_test_51ABC…</code> ↔ <code>acct_1ABC…</code>).</div>
+
+  <h3>Webhook local</h3>
+  <p>Stripe avisa al backend cuando un pago termina. En local lo reenvía la CLI.</p>
+  <ol class="steps">
+    <li><p>Inicia sesión una sola vez con <code>stripe login</code>.</p></li>
+    <li><p>En una terminal aparte, desde <code>backend/</code>, corre la escucha. Pasar la <code>sk</code> evita escuchar la cuenta equivocada.</p>
+      <div class="term"><div class="bar"><span>terminal 2</span><button type="button" data-copy>Copiar</button></div><pre>set -a; source .env; set +a
+stripe listen --api-key "$STRIPE_SECRET_KEY" \
+  --events payment_intent.succeeded,payment_intent.payment_failed \
+  --forward-to localhost:4242/api/payments/webhook</pre></div>
+    </li>
+    <li><p>La CLI imprime <code>Your webhook signing secret is whsec_…</code>. Cópialo en <code>STRIPE_WEBHOOK_SECRET</code> y reinicia el backend.</p></li>
+  </ol>
+  <div class="note">Las versiones nuevas de la CLI exigen <code>--events</code>. Sin él verás <em>must specify events to forward</em>.</div>
+
+  <h3>Backend y app</h3>
+  <div class="term"><div class="bar"><span>terminal 1 · backend</span><button type="button" data-copy>Copiar</button></div><pre>cd stripe-rn-example/backend
+npm install
+npm start          <span class="c"># http://localhost:4242</span></pre></div>
+  <div class="term"><div class="bar"><span>terminal 3 · app</span><button type="button" data-copy>Copiar</button></div><pre>cd stripe-rn-example/mobile
+npm install
+cp .env.example .env     <span class="c"># EXPO_PUBLIC_API_URL=http://TU-IP:4242</span>
+ipconfig getifaddr en0   <span class="c"># tu IP en macOS</span></pre></div>
+</section>
+
+<section id="web">
+  <h2>Escenario A: demo web</h2>
+  <p class="sub">Corre en el navegador. No necesita Xcode, Android Studio ni celular.</p>
+  <ol class="steps">
+    <li><p>Con el backend y <code>stripe listen</code> activos, arranca la versión web.</p>
+      <div class="term"><div class="bar"><span>terminal 3</span><button type="button" data-copy>Copiar</button></div><pre>cd stripe-rn-example/mobile
+npx expo start --web     <span class="c"># abre http://localhost:8081</span></pre></div></li>
+    <li><p>Verifica que la página muestre el título, el monto de $500.00 MXN y el formulario de tarjeta de Stripe.</p></li>
+    <li><p>Escribe la tarjeta <code>4242 4242 4242 4242</code>, una fecha futura (por ejemplo 12/34) y cualquier CVC. Pulsa <strong>Pagar</strong> una sola vez.</p></li>
+    <li><p>Revisa los tres lugares donde debe verse el resultado:</p>
+      <div class="expect">
+        <div class="row ok"><span class="t">Página</span><span><code>✅ Estado del pago: succeeded</code></span></div>
+        <div class="row ok"><span class="t">Backend</span><span><code>✅ Pago exitoso: pi_… 500 mxn</code></span></div>
+        <div class="row ok"><span class="t">stripe listen</span><span><code>payment_intent.succeeded [200]</code></span></div>
+      </div></li>
+    <li><p>Repite con una tarjeta rechazada para ver el caso de error (ver <a href="#casos">éxito y rechazo</a>). Recarga la página para generar un pago nuevo.</p></li>
+  </ol>
+  <div class="note">Si la consola del navegador muestra un 400 en <code>…/confirm</code> después de un pago exitoso, casi siempre es un segundo clic en Pagar sobre un pago ya cobrado. Abre Network → la petición → <em>Response</em> para ver el mensaje de Stripe.</div>
+</section>
+
+<section id="movil">
+  <h2>Escenario B: app móvil</h2>
+  <p class="sub">Aquí se usa el SDK nativo <code>@stripe/stripe-react-native</code>. La app tiene dos botones: <strong>PaymentSheet</strong> (hoja de Stripe) y <strong>CardField</strong> (campo de tarjeta propio).</p>
+
+  <h3>Opción 1 · Celular con Expo Go (sin Xcode ni Android Studio)</h3>
+  <ol class="steps">
+    <li><p>Instala <a href="https://expo.dev/go" target="_blank" rel="noopener">Expo Go</a> en tu celular.</p></li>
+    <li><p>Conecta celular y computadora a la <strong>misma red wifi</strong>. En <code>mobile/.env</code> usa la IP de la computadora, nunca <code>localhost</code>.</p></li>
+    <li><p>Arranca el servidor de desarrollo y escanea el QR (cámara en iPhone, app Expo Go en Android).</p>
+      <div class="term"><div class="bar"><span>terminal 3</span><button type="button" data-copy>Copiar</button></div><pre>cd stripe-rn-example/mobile
+npx expo start</pre></div></li>
+    <li><p>Prueba <strong>PaymentSheet</strong>: toca el botón, escribe <code>4242 4242 4242 4242</code> y confirma. Debe aparecer la alerta “¡Pago exitoso!”.</p></li>
+    <li><p>Prueba <strong>CardField</strong>: escribe la tarjeta en el campo y pulsa Pagar. La alerta muestra <code>Estado del pago: Succeeded</code>.</p></li>
+    <li><p>En el backend debe salir <code>✅ Pago exitoso</code> en ambos casos.</p></li>
+  </ol>
+  <div class="note">Si Expo Go dice que el proyecto es incompatible con su versión, actualiza la app. Los pagos con redirección (algunos 3D Secure) pueden no regresar a la app en Expo Go porque el esquema <code>stripeexample://</code> no existe ahí.</div>
+
+  <h3>Opción 2 · Simulador (requiere Xcode o Android Studio)</h3>
+  <div class="term"><div class="bar"><span>terminal 3</span><button type="button" data-copy>Copiar</button></div><pre>cd stripe-rn-example/mobile
+npx expo prebuild
+npx expo run:ios        <span class="c"># o: npx expo run:android</span></pre></div>
+  <p>En el emulador de Android usa <code>EXPO_PUBLIC_API_URL=http://10.0.2.2:4242</code>. En el simulador de iOS funciona <code>http://localhost:4242</code>.</p>
+</section>
+
+<section id="casos">
+  <h2>Casos de éxito y de rechazo</h2>
+  <p class="sub">Usa siempre fecha futura y cualquier CVC. Estas tarjetas solo funcionan en modo prueba.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Tarjeta</th><th>Caso</th><th>Qué se ve</th><th>Webhook</th></tr></thead>
+    <tbody>
+      <tr><td><code>4242 4242 4242 4242</code></td><td><span class="chip ok">Éxito</span></td><td>Pago <code>succeeded</code>. Alerta o mensaje verde.</td><td><code>payment_intent.succeeded</code> → backend imprime <code>✅ Pago exitoso</code></td></tr>
+      <tr><td><code>4000 0000 0000 9995</code></td><td><span class="chip bad">Rechazo</span> fondos insuficientes</td><td>Mensaje de error en pantalla. El pago no se completa.</td><td><code>payment_intent.payment_failed</code> → backend imprime <code>❌ Pago fallido</code></td></tr>
+      <tr><td><code>4000 0000 0000 0002</code></td><td><span class="chip bad">Rechazo</span> genérico</td><td>“Your card was declined”.</td><td><code>payment_intent.payment_failed</code></td></tr>
+      <tr><td><code>4000 0025 0000 3155</code></td><td><span class="chip warn">3D Secure</span></td><td>Aparece una ventana de autenticación. Acepta o rechaza para ver ambos finales.</td><td>Éxito o fallo según lo que elijas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="expect">
+    <div class="row ok"><span class="t">Éxito</span><span>La app puede mostrar el resultado, pero la fuente de verdad es el webhook. Ahí se marca el adeudo como pagado.</span></div>
+    <div class="row bad"><span class="t">Rechazo</span><span>El usuario puede corregir la tarjeta y reintentar sobre el mismo PaymentIntent. El backend solo registra el fallo.</span></div>
+  </div>
+  <p style="margin-top:14px">También puedes disparar un evento sin usar la app: <code>stripe trigger payment_intent.succeeded</code>. Ese evento no trae la metadata del demo.</p>
+</section>
+
+<section id="dif">
+  <h2>Web y móvil: qué cambia</h2>
+  <p class="sub">El backend es el mismo en los dos casos. Cambia solo el SDK del lado del cliente.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Aspecto</th><th>Web</th><th>Móvil</th></tr></thead>
+    <tbody>
+      <tr><td>Archivo en el ejemplo</td><td><code>App.web.tsx</code></td><td><code>App.tsx</code>, <code>PaymentSheetFlow.tsx</code>, <code>CardFieldFlow.tsx</code></td></tr>
+      <tr><td>Paquete</td><td><code>@stripe/stripe-js</code> y <code>@stripe/react-stripe-js</code></td><td><code>@stripe/stripe-react-native</code> (módulo nativo)</td></tr>
+      <tr><td>Inicialización</td><td><code>loadStripe(pk)</code> y <code>&lt;Elements clientSecret&gt;</code></td><td><code>&lt;StripeProvider publishableKey&gt;</code></td></tr>
+      <tr><td>Formulario de pago</td><td><code>&lt;PaymentElement/&gt;</code> (iframe de Stripe)</td><td><code>PaymentSheet</code> o <code>CardField</code> (vistas nativas)</td></tr>
+      <tr><td>Confirmar el pago</td><td><code>stripe.confirmPayment({ elements })</code></td><td><code>presentPaymentSheet()</code> o <code>confirmPayment(clientSecret)</code></td></tr>
+      <tr><td>Redirecciones (3DS, bancos)</td><td><code>return_url</code> con una URL web</td><td><code>returnURL</code> con un deep link de la app</td></tr>
+      <tr><td>Apple Pay / Google Pay</td><td>Limitado, depende del navegador</td><td>Nativo, con configuración en <code>app.json</code></td></tr>
+      <tr><td>Cómo se ejecuta</td><td><code>npx expo start --web</code></td><td>Expo Go o <code>prebuild</code> + <code>run:ios</code>/<code>run:android</code></td></tr>
+      <tr><td>En el otro entorno</td><td>Los componentes nativos no existen en web</td><td><code>@stripe/stripe-js</code> no sustituye al SDK nativo</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Lo que es igual</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Tema</th><th>Regla</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td><code>POST /api/payments/create-payment-intent</code> y <code>POST /api/payments/webhook</code> sirven a ambos.</td></tr>
+      <tr><td>Montos</td><td>En centavos: <code>50000</code> es $500.00.</td></tr>
+      <tr><td>Llaves</td><td><code>pk</code> en el cliente, <code>sk</code> solo en el servidor.</td></tr>
+      <tr><td>Datos de tarjeta</td><td>Van directo a Stripe. Nunca pasan por nuestro backend.</td></tr>
+      <tr><td>Resultado del pago</td><td>El webhook manda. La app podría cerrarse antes de enterarse.</td></tr>
+      <tr><td>Kaaj hoy</td><td><code>src/lib/stripe.ts</code> usa el SDK nativo y <code>stripe.web.ts</code> es un aviso para web.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="backend">
+  <h2>Backend: Java en Beqando, Node en el demo</h2>
+  <p class="sub">El lenguaje del backend no importa. Stripe solo recibe peticiones HTTP a su API, y los SDK de Java y de Node envían las mismas. Lo que debe coincidir es el contrato con la app y con Stripe.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Pieza</th><th>Beqando (Java)</th><th>Demo (Node)</th></tr></thead>
+    <tbody>
+      <tr><td>Crear el pago</td><td><code>PaymentIntent.create(params)</code></td><td><code>stripe.paymentIntents.create(…)</code></td></tr>
+      <tr><td>Respuesta a la app</td><td><code>{ "clientSecret": … }</code></td><td><code>{ "clientSecret": … }</code></td></tr>
+      <tr><td>Monto</td><td>En centavos</td><td>En centavos</td></tr>
+      <tr><td>Verificar el webhook</td><td><code>Webhook.constructEvent(payload, sig, secret)</code></td><td><code>stripe.webhooks.constructEvent(…)</code></td></tr>
+      <tr><td>Eventos que atiende</td><td><code>payment_intent.succeeded</code> y <code>payment_failed</code></td><td>Los mismos</td></tr>
+      <tr><td>Llave secreta</td><td><code>Stripe.apiKey</code>, desde <code>application.properties</code></td><td><code>new Stripe(sk)</code>, desde <code>.env</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Tres diferencias menores</h3>
+  <ol class="steps">
+    <li><p>Reglas de negocio distintas.</p><p>Beqando exige <code>pool</code>, <code>personal</code> y <code>predictions</code> en la metadata y crea la venta al recibir el pago. El demo acepta cualquier metadata y solo imprime el resultado. Es lógica de la aplicación, no de Stripe.</p></li>
+    <li><p>Métodos de pago.</p><p>Java fija <code>addPaymentMethodType("card")</code>. El demo usa <code>automatic_payment_methods</code>, por eso su PaymentIntent acepta <code>card</code> y <code>link</code>. Para igualar a Beqando, usa <code>payment_method_types: ["card"]</code>.</p></li>
+    <li><p>Body crudo del webhook.</p><p>Stripe firma el cuerpo exacto de la petición. En Spring se recibe como <code>@RequestBody String</code>. En Express hay que poner <code>express.raw</code> antes de <code>express.json</code>, y el demo ya lo hace.</p></li>
+  </ol>
+
+  <h3>Qué significa para Kaaj</h3>
+  <p>Su backend puede estar en Java, Node o cualquier otro lenguaje, mientras exponga estas dos cosas:</p>
+  <div class="expect">
+    <div class="row ok"><span class="t">Endpoint 1</span><span>Crea el PaymentIntent y devuelve el <code>clientSecret</code>.</span></div>
+    <div class="row ok"><span class="t">Endpoint 2</span><span>Recibe el webhook y verifica la firma con el <code>whsec_</code>.</span></div>
+  </div>
+  <p style="margin-top:14px">La app móvil no cambia en ningún caso. Solo hay que apuntar a las rutas reales de Kaaj:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Función</th><th>Demo</th><th>Kaaj</th></tr></thead>
+    <tbody>
+      <tr><td>Llave pública</td><td><code>GET /api/payments/config</code></td><td><code>GET /api/pagos/config-stripe</code></td></tr>
+      <tr><td>Crear el pago</td><td><code>POST /api/payments/create-payment-intent</code></td><td><code>POST /api/pagos/crear-intento-pago</code></td></tr>
+      <tr><td>Webhook</td><td><code>POST /api/payments/webhook</code></td><td>Por definir en su backend</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">Kaaj confirma el pago llamando a <code>/api/pagos/confirmar-pago</code> desde la app. Es más seguro que el webhook marque el pago como cobrado, porque la app puede cerrarse antes de llamarlo.</div>
+</section>
+
+<section id="fallas">
+  <h2>Problemas comunes</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Síntoma</th><th>Causa y solución</th></tr></thead>
+    <tbody>
+      <tr><td>“No se pudo conectar al backend”</td><td>Backend apagado, o <code>EXPO_PUBLIC_API_URL</code> mal. En celular no uses <code>localhost</code>. Reinicia <code>expo start</code> tras editar el <code>.env</code>.</td></tr>
+      <tr><td>El pago funciona pero el backend no imprime nada</td><td><code>stripe listen</code> apagado o escuchando otra cuenta. Corre con <code>--api-key "$STRIPE_SECRET_KEY"</code>.</td></tr>
+      <tr><td>Webhook responde 400 “Invalid signature”</td><td><code>STRIPE_WEBHOOK_SECRET</code> no coincide con el de <code>stripe listen</code>. Actualízalo y reinicia el backend.</td></tr>
+      <tr><td><code>must specify events to forward</code></td><td>Agrega <code>--events payment_intent.succeeded,payment_intent.payment_failed</code>.</td></tr>
+      <tr><td>400 en <code>…/confirm</code> tras pagar</td><td>Doble clic sobre un pago ya cobrado. Revisa el cuerpo de la respuesta en Network.</td></tr>
+      <tr><td>Expo Go incompatible</td><td>Actualiza Expo Go o usa <code>expo prebuild</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="refs">
+  <h2>Referencias</h2>
+  <p class="sub">Documentación oficial de Stripe y Expo.</p>
+  <div class="refs">
+    <a href="https://dashboard.stripe.com/test/apikeys" target="_blank" rel="noopener"><small>Llaves</small>Dashboard: API keys (modo prueba)<br><span>Aquí se copian la pk y la sk.</span></a>
+    <a href="https://docs.stripe.com/keys" target="_blank" rel="noopener"><small>Llaves</small>Cómo funcionan las API keys<br><span>Tipos de llave y buenas prácticas de seguridad.</span></a>
+    <a href="https://docs.stripe.com/webhooks" target="_blank" rel="noopener"><small>Webhook</small>Guía de webhooks<br><span>Eventos, firma y reintentos.</span></a>
+    <a href="https://docs.stripe.com/stripe-cli" target="_blank" rel="noopener"><small>Webhook</small>Stripe CLI<br><span>Instalación y <code>stripe listen</code> para pruebas locales.</span></a>
+    <a href="https://docs.stripe.com/testing" target="_blank" rel="noopener"><small>Pruebas</small>Tarjetas y casos de prueba<br><span>Éxito, rechazos, 3D Secure y más.</span></a>
+    <a href="https://docs.stripe.com/payments/payment-intents" target="_blank" rel="noopener"><small>Conceptos</small>PaymentIntents<br><span>Estados y ciclo de vida de un pago.</span></a>
+    <a href="https://docs.stripe.com/payments/accept-a-payment?platform=react-native" target="_blank" rel="noopener"><small>Móvil</small>Aceptar un pago en React Native<br><span>PaymentSheet paso a paso.</span></a>
+    <a href="https://github.com/stripe/stripe-react-native" target="_blank" rel="noopener"><small>Móvil</small>Repositorio stripe-react-native<br><span>API de <code>CardField</code> y <code>useConfirmPayment</code>.</span></a>
+    <a href="https://docs.expo.dev/versions/latest/sdk/stripe/" target="_blank" rel="noopener"><small>Móvil</small>Stripe en Expo<br><span>Plugin, configuración y compatibilidad con Expo Go.</span></a>
+    <a href="https://docs.stripe.com/payments/payment-element" target="_blank" rel="noopener"><small>Web</small>Payment Element<br><span>El componente web equivalente.</span></a>
+  </div>
+</section>
+
+<footer>Todo el ejemplo usa llaves de modo prueba. Las tarjetas de esta guía no funcionan con llaves reales (<code>pk_live_</code>).</footer>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.closest('.term').querySelector('pre').innerText;
+    var done=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1500)};
+    try{navigator.clipboard.writeText(t).then(done,function(){b.textContent='Selecciona y copia'})}catch(e){b.textContent='Selecciona y copia'}
+  });
+});
+</script>

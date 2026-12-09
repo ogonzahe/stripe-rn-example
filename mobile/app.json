@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Stripe RN Example",
+    "slug": "stripe-rn-example",
+    "scheme": "stripeexample",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "com.example.stripeexample"
+    },
+    "android": {
+      "package": "com.example.stripeexample"
+    },
+    "plugins": [
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.example.stripeexample",
+          "enableGooglePay": false
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
